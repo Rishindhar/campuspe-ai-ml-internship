@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPe - Intelligent Resume-Job Matcher</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .tag-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 9999px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 860px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 13px;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .file-dropzone {
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 12px;
+            background: #f1f5f9;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-dropzone:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .preset-bar {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            background: #e2e8f0;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 11px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .preset-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .action-row {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Results Display */
+        #results-container {
+            display: none;
+        }
+
+        .score-hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+
+        .score-box {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .score-num {
+            font-size: 48px;
+            font-weight: 700;
+        }
+
+        .suitability-pill {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .pill-suitable { background: #dcfce7; color: #15803d; }
+        .pill-partially { background: #fef3c7; color: #b45309; }
+        .pill-unsuitable { background: #fee2e2; color: #b91c1c; }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .skill-tag {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .tag-matched { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .tag-missing { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+
+        .metric-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .metric-table td {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            width: 35%;
+        }
+
+        .metric-val {
+            font-weight: 600;
+        }
+
+        .distinction-box {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .distinction-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #92400e;
+        }
+
+        pre.json-viewer {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 12px;
+            overflow-x: auto;
+            max-height: 300px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>CampusPe Candidate-Job Suitability Evaluator</h1>
+            <p>Production Machine Learning Engine &bull; Section Parsing &bull; Anti-Adversarial Calibration</p>
+        </div>
+        <div>
+            <span class="tag-badge">AI/ML Assessment</span>
+        </div>
+    </header>
+
+    <div class="grid-2">
+        <!-- Resume Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">1. Candidate Resume</span>
+                <span id="pdf-status" style="font-size: 12px; color: var(--text-muted);"></span>
+            </div>
+            
+            <div class="file-dropzone" onclick="document.getElementById('pdf-file').click()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto 4px auto; display: block; color: var(--text-muted);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                <span style="font-size: 13px; font-weight: 600;">Upload PDF Resume</span>
+                <p style="font-size: 11px; color: var(--text-muted);">or paste raw text below</p>
+                <input type="file" id="pdf-file" accept="application/pdf" style="display:none;" onchange="handlePdfUpload(event)">
+            </div>
+
+            <textarea id="resume-text" placeholder="Paste candidate resume plain text here..."></textarea>
+            
+            <div class="preset-bar">
+                <span style="font-size: 11px; color: var(--text-muted); align-self: center;">Samples:</span>
+                <button class="preset-btn" onclick="loadSampleResume('matched')">Senior ML Engineer</button>
+                <button class="preset-btn" onclick="loadSampleResume('stuffer')">Adversarial Keyword Stuffer</button>
+                <button class="preset-btn" onclick="loadSampleResume('sales')">Overqualified Sales Exec</button>
+            </div>
+        </div>
+
+        <!-- Job Description Card -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">2. Job Description</span>
+            </div>
+            
+            <div style="height: 60px; display: flex; align-items: center; color: var(--text-muted); font-size: 13px;">
+                Specify role title, mandatory skill prerequisites, experience minimums, and responsibilities.
+            </div>
+
+            <textarea id="jd-text" placeholder="Paste target job description text here..."></textarea>
+            
+            <div class="preset-bar">
+                <span style="font-size: 11px; color: var(--text-muted); align-self: center;">Presets:</span>
+                <button class="preset-btn" onclick="loadSampleJD('ml')">ML Engineer JD</button>
+                <button class="preset-btn" onclick="loadSampleJD('devops')">DevOps Specialist JD</button>
+                <button class="preset-btn" onclick="loadSampleJD('backend')">Backend Engineer JD</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-row">
+        <button class="btn-primary" id="btn-evaluate" onclick="evaluateSuitability()">
+            Evaluate Candidate-Job Suitability
+        </button>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results-container">
+        <!-- Hero Banner -->
+        <div class="score-hero">
+            <div>
+                <p style="font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px;">Overall Suitability</p>
+                <div class="score-box">
+                    <span class="score-num" id="res-score">--</span>
+                    <span style="font-size: 20px; opacity: 0.7;">/ 100</span>
+                </div>
+                <p id="res-prob-summary" style="font-size: 12px; opacity: 0.8; margin-top: 4px;"></p>
+            </div>
+            <div>
+                <span id="res-pill" class="suitability-pill">Evaluating...</span>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <!-- Skills & Coverage Card -->
+            <div class="card">
+                <span class="card-title">Skills & Requirements Analysis</span>
+                <div style="margin-top: 12px;">
+                    <span style="font-size: 12px; font-weight: 600; color: #166534;">Matched Skills:</span>
+                    <div id="matched-skills-box" class="skills-list"></div>
+                </div>
+
+                <div style="margin-top: 16px;">
+                    <span style="font-size: 12px; font-weight: 600; color: #991b1b;">Missing Mandatory Requirements:</span>
+                    <div id="missing-skills-box" class="skills-list"></div>
+                </div>
+
+                <div class="distinction-box">
+                    <div class="distinction-title">Missing Info vs Confirmed Mismatches:</div>
+                    <ul id="distinction-list" style="margin-left: 18px; line-height: 1.4;"></ul>
+                </div>
+            </div>
+
+            <!-- Experience & Qualification Card -->
+            <div class="card">
+                <span class="card-title">Experience & Qualification Assessment</span>
+                
+                <table class="metric-table">
+                    <tr>
+                        <td class="metric-label">Candidate Experience</td>
+                        <td class="metric-val" id="cand-exp-val">--</td>
+                    </tr>
+                    <tr>
+                        <td class="metric-label">Required Experience</td>
+                        <td class="metric-val" id="req-exp-val">--</td>
+                    </tr>
+                    <tr>
+                        <td class="metric-label">Experience Status</td>
+                        <td class="metric-val" id="exp-status-val">--</td>
+                    </tr>
+                    <tr>
+                        <td class="metric-label">Candidate Degree</td>
+                        <td class="metric-val" id="cand-deg-val">--</td>
+                    </tr>
+                    <tr>
+                        <td class="metric-label">Required Degree</td>
+                        <td class="metric-val" id="req-deg-val">--</td>
+                    </tr>
+                    <tr>
+                        <td class="metric-label">Qualification Status</td>
+                        <td class="metric-val" id="deg-status-val">--</td>
+                    </tr>
+                </table>
+
+                <div style="margin-top: 16px;">
+                    <span style="font-size: 12px; font-weight: 600;">Prediction Explanation:</span>
+                    <p id="res-explanation" style="font-size: 13px; color: var(--text-muted); margin-top: 4px;"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- JSON Output Toggle -->
+        <div class="card" style="margin-top: 24px;">
+            <div class="card-header">
+                <span class="card-title">Callable API JSON Response</span>
+                <button class="preset-btn" onclick="copyJson()">Copy JSON</button>
+            </div>
+            <pre class="json-viewer" id="json-output"></pre>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Sample Data Presets
+    const SAMPLES = {
+        resumes: {
+            matched: `Jane Doe | jane.doe@ai-innovations.org | +1 555-0182
+Summary:
+Accomplished Senior Machine Learning Engineer with 6 years of industry experience deploying deep learning models in production Kubernetes clusters.
+
+Education:
+- Master's in Computer Science (Specialization in AI/ML)
+
+Technical Skills:
+Python, PyTorch, TensorFlow, Scikit-Learn, Deep Learning, NLP, Docker, Kubernetes, AWS SageMaker, SQL, Git
+
+Professional Experience (6 Years):
+Senior ML Engineer at NeuralTech (4 years)
+* Designed and deployed PyTorch NLP transformer pipelines handling 50k requests/sec.
+* Built automated model training workflows with MLflow and Docker on AWS SageMaker.
+Data Scientist at DataCorp (2 years)
+* Built predictive models with Scikit-Learn and Pandas, boosting classification precision by 24%.`,
+
+            stuffer: `Alex Buzzword | alex.buzz@test.com
+Technical Skills:
+Python, PyTorch, TensorFlow, Scikit-Learn, Deep Learning, NLP, Computer Vision, Docker, Kubernetes, AWS, Machine Learning, Transformers, Sagemaker
+
+Summary:
+Motivated student eager to apply all top modern AI skills.
+
+Experience:
+Tech Hobbyist (0 years)
+* Watched coding tutorials online.
+
+Education:
+* High School Diploma`,
+
+            sales: `Marcus Enterprise | marcus.sales@corp.com
+Summary:
+Senior Sales Vice President with 14 years of executive leadership in enterprise software sales.
+
+Education:
+- B.B.A. in Marketing
+
+Skills:
+Enterprise Sales, Salesforce, Lead Generation, B2B CRM, Executive Negotiation
+
+Experience (14 Years):
+* VP of Global Sales (8 years) managing $40M ARR.
+* Sales Director (6 years) closing Fortune 500 accounts.`
+        },
+        jds: {
+            ml: `Job Title: Senior Machine Learning Engineer
+Domain: AI_ML
+Experience Required: Minimum 5 years of industry experience
+Education: Master's in Computer Science or equivalent practical experience
+
+Key Mandatory Requirements:
+- Proven proficiency and production experience in Python, PyTorch, Scikit-Learn, Deep Learning
+- Minimum 5 years of production ML deployment experience
+- Experience architecting deep learning pipelines at scale
+
+Preferred Qualifications:
+- Docker, Kubernetes, AWS SageMaker, NLP`,
+
+            devops: `Job Title: Senior DevOps Engineer
+Domain: DEVOPS
+Experience Required: Minimum 5 years
+Education: B.Tech in Computer Science
+
+Key Mandatory Requirements:
+- Proven proficiency in Kubernetes, Docker, Terraform, AWS, CI/CD, Linux
+- Minimum 5 years of production cloud infrastructure automation experience`,
+
+            backend: `Job Title: Senior Backend Developer
+Domain: BACKEND
+Experience Required: Minimum 4 years
+Education: B.Tech in Computer Science
+
+Key Mandatory Requirements:
+- Proven proficiency in Java, Spring Boot, Microservices, PostgreSQL, Kafka
+- Minimum 4 years experience with distributed systems`
+        }
+    };
+
+    function loadSampleResume(type) {
+        document.getElementById('resume-text').value = SAMPLES.resumes[type] || '';
+    }
+
+    function loadSampleJD(type) {
+        document.getElementById('jd-text').value = SAMPLES.jds[type] || '';
+    }
+
+    // Load initial defaults
+    loadSampleResume('matched');
+    loadSampleJD('ml');
+
+    async function handlePdfUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const statusEl = document.getElementById('pdf-status');
+        statusEl.innerText = 'Extracting text from PDF...';
+
+        const formData = new FormData();
+        formData.append('pdf', file);
+
+        try {
+            const resp = await fetch('/extract_pdf', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await resp.json();
+            if (data.text) {
+                document.getElementById('resume-text').value = data.text;
+                statusEl.innerText = `Extracted from ${file.name} (${data.text.length} chars)`;
+            } else {
+                statusEl.innerText = 'Extraction warning: No readable text found.';
+            }
+        } catch (err) {
+            statusEl.innerText = 'Failed to extract PDF text.';
+            console.error(err);
+        }
+    }
+
+    async function evaluateSuitability() {
+        const resume = document.getElementById('resume-text').value.trim();
+        const jd = document.getElementById('jd-text').value.trim();
+        const btn = document.getElementById('btn-evaluate');
+
+        if (!resume || !jd) {
+            alert('Please provide both resume text (or PDF upload) and job description.');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerText = 'Predicting Suitability...';
+
+        try {
+            const resp = await fetch('/api/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ resume: resume, job_description: jd })
+            });
+
+            const data = await resp.json();
+            renderResults(data);
+        } catch (err) {
+            alert('Prediction error: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'Evaluate Candidate-Job Suitability';
+        }
+    }
+
+    function renderResults(data) {
+        const container = document.getElementById('results-container');
+        container.style.display = 'block';
+
+        // Score & Pill
+        document.getElementById('res-score').innerText = data.matching_score;
+        const pill = document.getElementById('res-pill');
+        pill.innerText = data.suitability;
+        pill.className = 'suitability-pill ' + 
+            (data.suitability === 'Suitable' ? 'pill-suitable' : 
+             data.suitability === 'Partially Suitable' ? 'pill-partially' : 'pill-unsuitable');
+
+        // Probabilities
+        if (data.class_probabilities) {
+            const p = data.class_probabilities;
+            document.getElementById('res-prob-summary').innerText = 
+                `Model Probabilities: Suitable (${(p.Suitable*100).toFixed(1)}%), Partially (${(p['Partially Suitable']*100).toFixed(1)}%), Unsuitable (${(p.Unsuitable*100).toFixed(1)}%)`;
+        }
+
+        // Matched Skills
+        const matchedBox = document.getElementById('matched-skills-box');
+        matchedBox.innerHTML = '';
+        if (data.matched_skills && data.matched_skills.length > 0) {
+            data.matched_skills.forEach(s => {
+                const el = document.createElement('span');
+                el.className = 'skill-tag tag-matched';
+                el.innerText = '✓ ' + s;
+                matchedBox.appendChild(el);
+            });
+        } else {
+            matchedBox.innerHTML = '<span style="font-size:12px; color:var(--text-muted);">None detected</span>';
+        }
+
+        // Missing Skills
+        const missingBox = document.getElementById('missing-skills-box');
+        missingBox.innerHTML = '';
+        if (data.missing_mandatory_requirements && data.missing_mandatory_requirements.length > 0) {
+            data.missing_mandatory_requirements.forEach(s => {
+                const el = document.createElement('span');
+                el.className = 'skill-tag tag-missing';
+                el.innerText = '✗ ' + s;
+                missingBox.appendChild(el);
+            });
+        } else {
+            missingBox.innerHTML = '<span style="font-size:12px; color:var(--text-muted);">All core requirements satisfied</span>';
+        }
+
+        // Distinction List
+        const distList = document.getElementById('distinction-list');
+        distList.innerHTML = '';
+        const missingInfo = data.prediction_explanation?.distinction_analysis?.missing_information || [];
+        const confirmedMismatches = data.prediction_explanation?.distinction_analysis?.confirmed_mismatches || [];
+
+        if (missingInfo.length === 0 && confirmedMismatches.length === 0) {
+            distList.innerHTML = '<li>No significant missing information or confirmed mismatches detected.</li>';
+        } else {
+            missingInfo.forEach(m => {
+                distList.innerHTML += `<li><strong>Missing Info:</strong> ${m}</li>`;
+            });
+            confirmedMismatches.forEach(m => {
+                distList.innerHTML += `<li style="color:#b91c1c;"><strong>Confirmed Mismatch:</strong> ${m}</li>`;
+            });
+        }
+
+        // Experience & Qualification
+        document.getElementById('cand-exp-val').innerText = `${data.experience_assessment.candidate_experience_years} years`;
+        document.getElementById('req-exp-val').innerText = `${data.experience_assessment.required_experience_years} years`;
+        document.getElementById('exp-status-val').innerText = data.experience_assessment.status;
+
+        document.getElementById('cand-deg-val').innerText = data.qualification_assessment.candidate_qualification;
+        document.getElementById('req-deg-val').innerText = data.qualification_assessment.required_qualification;
+        document.getElementById('deg-status-val').innerText = data.qualification_assessment.status;
+
+        document.getElementById('res-explanation').innerText = data.prediction_explanation.summary;
+
+        // JSON Output
+        document.getElementById('json-output').innerText = JSON.stringify(data, null, 2);
+
+        // Scroll to results
+        container.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyJson() {
+        const text = document.getElementById('json-output').innerText;
+        navigator.clipboard.writeText(text);
+        alert('JSON copied to clipboard!');
+    }
+</script>
+
+</body>
+</html>

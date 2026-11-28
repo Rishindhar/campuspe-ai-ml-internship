@@ -1,0 +1,10 @@
+# CampusPe AI/ML Internship Technical Assessment
+# Minimal core dependencies (All reproducible offline, zero paid APIs)
+
+numpy>=1.26.0
+scikit-learn>=1.4.0
+scipy>=1.12.0
+matplotlib>=3.8.0
+joblib>=1.3.0
+flask>=3.0.0
+reportlab>=4.0.0

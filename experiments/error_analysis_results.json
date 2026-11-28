@@ -1,0 +1,92 @@
+[
+  {
+    "case_id": "CASE_1_KEYWORD_STUFFER",
+    "title": "Adversarial Keyword Stuffer",
+    "expected_class": "Unsuitable",
+    "predicted_class": "Unsuitable",
+    "predicted_score": 55.41625,
+    "matched_skills": [
+      "deep learning",
+      "kubernetes",
+      "python",
+      "pytorch",
+      "scikit-learn",
+      "tensorflow"
+    ],
+    "missing_mandatory": [
+      "machine learning"
+    ],
+    "status": "PASS"
+  },
+  {
+    "case_id": "CASE_2_OVERQUALIFIED_WRONG_DOMAIN",
+    "title": "Senior Overqualified in Wrong Domain",
+    "expected_class": "Unsuitable",
+    "predicted_class": "Unsuitable",
+    "predicted_score": 21.963988095238093,
+    "matched_skills": [],
+    "missing_mandatory": [
+      "aws",
+      "ci/cd",
+      "docker",
+      "kubernetes",
+      "linux",
+      "terraform"
+    ],
+    "status": "PASS"
+  },
+  {
+    "case_id": "CASE_3_CAREER_SWITCHER",
+    "title": "Career Switcher / Bootcamp Graduate",
+    "expected_class": "Suitable",
+    "predicted_class": "Suitable",
+    "predicted_score": 92.25150764262129,
+    "matched_skills": [
+      "css3",
+      "html5",
+      "javascript",
+      "next.js",
+      "react",
+      "typescript"
+    ],
+    "missing_mandatory": [
+      "web performance"
+    ],
+    "status": "PASS"
+  },
+  {
+    "case_id": "CASE_4_MISSING_CRITICAL_MANDATORY",
+    "title": "Missing Critical Mandatory Prerequisite",
+    "expected_class": "Partially Suitable",
+    "predicted_class": "Partially Suitable",
+    "predicted_score": 55.20535091814502,
+    "matched_skills": [
+      "sql"
+    ],
+    "missing_mandatory": [
+      "airflow",
+      "apache spark",
+      "distributed systems",
+      "kafka"
+    ],
+    "status": "PASS"
+  },
+  {
+    "case_id": "CASE_5_SPARSE_RESUME",
+    "title": "Sparse / Minimalist Profile",
+    "expected_class": "Unsuitable",
+    "predicted_class": "Unsuitable",
+    "predicted_score": 22.96244466968572,
+    "matched_skills": [
+      "java"
+    ],
+    "missing_mandatory": [
+      "kafka",
+      "microservices",
+      "postgresql",
+      "redis",
+      "spring boot"
+    ],
+    "status": "PASS"
+  }
+]
